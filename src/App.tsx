@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './lib/auth'
 import Navbar from './components/Navbar'
+import Home from "./pages/Home"
 import Placeholder from './pages/Placeholder'
 import Login from './pages/Login'
 import User from './pages/User'
@@ -13,7 +14,7 @@ export default function App() {
         <Navbar />
         <main className="page">
           <Routes>
-            <Route path="/" element={<Placeholder title="Home" />} />
+            <Route path="/" element={<Home />} />
             <Route path="/movies" element={<Placeholder title="Movies" />} />
             <Route path="/anime" element={<Placeholder title="Anime" />} />
             <Route path="/web-series" element={<Placeholder title="Web Series" />} />
