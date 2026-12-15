@@ -11,12 +11,11 @@ type Item = {
   genre: string;
   kind: "Movie" | "Anime" | "Web Series";
   moods: Mood[];
-  poster_url?: string; // later this will come from Supabase
+  poster_url?: string;
 };
 
 const moods: Mood[] = ["Edge of my seat", "A good cry", "Laugh out loud", "Blow my mind"];
 
-// TEMP sample data. Replace with Supabase data once catalogue CRUD is done.
 const sample: Item[] = [
   { id: "1", title: "Dark Knight Rising", year: 2023, genre: "Action", kind: "Movie", moods: ["Edge of my seat"] },
   { id: "2", title: "Silent Letters", year: 2022, genre: "Drama", kind: "Movie", moods: ["A good cry"] },
@@ -52,7 +51,6 @@ export default function Home() {
 
   return (
     <main className="home">
-      {/* HERO */}
       <section className="hero">
         <div className="hero-content">
           <h1>
@@ -64,12 +62,11 @@ export default function Home() {
           </p>
           <div className="hero-actions">
             <Link to="/movies" className="btn btn-primary">Start browsing</Link>
-            <Link to="/register" className="btn btn-ghost">Join free</Link>
+            <Link to="/login" className="btn btn-ghost">Join free</Link>
           </div>
         </div>
       </section>
 
-      {/* PREMIERES */}
       <section className="section">
         <div className="section-head">
           <h2>Premieres</h2>
@@ -86,7 +83,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MOOD */}
       <section className="section">
         <div className="section-head">
           <h2>What do you <em>feel like</em> watching?</h2>
@@ -115,7 +111,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TOP 10 */}
       <section className="section">
         <div className="section-head">
           <h2>Top 10 tonight</h2>
