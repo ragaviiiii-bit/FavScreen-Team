@@ -1,82 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Poster from "../components/Poster";
+import { catalogue, moods } from "../lib/catalogue";
 import "./Home.css";
 
-type Mood = "Edge of my seat" | "A good cry" | "Laugh out loud" | "Blow my mind";
-type Kind = "Movie" | "Anime" | "Web Series";
-
-type CatalogueItem = {
-  id: string;
-  title: string;
-  year: number;
-  genre: string;
-  kind: Kind;
-  moods: Mood[];
-  poster_url?: string;
-};
-
-const moods: Mood[] = [
-  "Edge of my seat",
-  "A good cry",
-  "Laugh out loud",
-  "Blow my mind",
-];
-
-const catalogue: CatalogueItem[] = [
-  { id: "emberline", title: "Emberline", year: 2025, genre: "Adventure", kind: "Movie", moods: ["Edge of my seat", "Blow my mind"] },
-  { id: "last-light", title: "The Last Light", year: 2024, genre: "Drama", kind: "Movie", moods: ["A good cry"] },
-  { id: "little-planet", title: "Little Planet", year: 2025, genre: "Comedy", kind: "Movie", moods: ["Laugh out loud"] },
-  { id: "blue-hour", title: "Blue Hour", year: 2024, genre: "Mystery", kind: "Web Series", moods: ["Edge of my seat", "Blow my mind"] },
-  { id: "paper-moons", title: "Paper Moons", year: 2025, genre: "Romance", kind: "Anime", moods: ["A good cry"] },
-  { id: "neon-forest", title: "Neon Forest", year: 2023, genre: "Sci-Fi", kind: "Anime", moods: ["Blow my mind", "Edge of my seat"] },
-  { id: "weekend-plan", title: "The Weekend Plan", year: 2024, genre: "Comedy", kind: "Web Series", moods: ["Laugh out loud"] },
-  { id: "northbound", title: "Northbound", year: 2025, genre: "Thriller", kind: "Movie", moods: ["Edge of my seat"] },
-  { id: "tide-song", title: "A Tide-Song Summer", year: 2023, genre: "Drama", kind: "Movie", moods: ["A good cry", "Blow my mind"] },
-  { id: "odd-hours", title: "Odd Hours", year: 2024, genre: "Comedy", kind: "Web Series", moods: ["Laugh out loud", "Blow my mind"] },
-];
-
-function Poster({
-  item,
-  index,
-  wide = false,
-}: {
-  item: CatalogueItem;
-  index: number;
-  wide?: boolean;
-}) {
-  const className = wide ? "poster poster-wide" : "poster";
-
-  if (item.poster_url) {
-    return (
-      <img
-        className={className}
-        src={item.poster_url}
-        alt={item.title}
-        loading="lazy"
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`${className} poster-fallback`}
-      style={{
-        background: `linear-gradient(155deg, hsl(${(index * 43 + 14) % 360} 58% 36%), #101014 78%)`,
-      }}
-      role="img"
-      aria-label={item.title}
-    >
-      <span aria-hidden="true">{item.title.charAt(0)}</span>
-    </div>
-  );
-}
+type Mood = (typeof moods)[number];
 
 export default function Home() {
   const [activeMood, setActiveMood] = useState<Mood>(moods[0]);
   const premieres = catalogue.slice(0, 6);
   const moodPicks = catalogue.filter((item) => item.moods.includes(activeMood));
+  const topPicks = catalogue.slice(0, 10);
   const featured = catalogue[0];
-  const spotlight = catalogue[8];
+  const spotlight = catalogue.find((item) => item.title === 'Interstellar') ?? catalogue[0];
 
   return (
     <div className="home">
@@ -102,7 +38,7 @@ export default function Home() {
 
         <div className="hero-now">
           <div className="hero-now-thumb">
-            <Poster item={featured} index={0} />
+            <Poster item={featured} />
           </div>
           <div className="hero-now-copy">
             <small>Now featured</small>
@@ -127,7 +63,7 @@ export default function Home() {
           {premieres.map((item, index) => (
             <article className="card card-wide" key={item.id}>
               <div className="poster-box">
-                <Poster item={item} index={index} wide />
+                <Poster item={item} wide />
                 <span className="badge">{String(index + 1).padStart(2, "0")}</span>
               </div>
               <h3>{item.title}</h3>
@@ -164,9 +100,9 @@ export default function Home() {
           ))}
         </div>
         <div className="row">
-          {moodPicks.map((item, index) => (
+          {moodPicks.map((item) => (
             <article className="card" key={item.id}>
-              <Poster item={item} index={index + 2} />
+              <Poster item={item} />
               <h3>{item.title}</h3>
               <p>{item.genre} <span aria-hidden="true">·</span> {item.year}</p>
             </article>
@@ -183,9 +119,9 @@ export default function Home() {
           <Link to="/movies">See the full list <span aria-hidden="true">→</span></Link>
         </div>
         <div className="row">
-          {catalogue.map((item, index) => (
+          {topPicks.map((item, index) => (
             <article className="card" key={item.id}>
-              <Poster item={item} index={index + 4} />
+              <Poster item={item} />
               <div className="rank-line">
                 <span className="rank">{String(index + 1).padStart(2, "0")}</span>
                 <h3>{item.title}</h3>
@@ -199,7 +135,7 @@ export default function Home() {
       <section className="section spotlight-section">
         <article className="spotlight">
           <div className="spotlight-img">
-            <Poster item={spotlight} index={8} wide />
+            <Poster item={spotlight} wide />
           </div>
           <div className="spotlight-info">
             <p className="section-kicker">A FAVSCREEN PICK</p>
@@ -218,6 +154,26 @@ export default function Home() {
             </Link>
           </div>
         </article>
+      </section>
+
+      <section className="section browse-section">
+        <div className="section-head">
+          <div>
+            <p className="section-kicker">FIND YOUR NEXT OBSESSION</p>
+            <h2>Explore the collection</h2>
+          </div>
+        </div>
+        <div className="browse-grid">
+          <Link className="browse-card browse-movies" to="/movies">
+            <span>01 / FEATURE FILMS</span><strong>Movies</strong><i aria-hidden="true">↗</i>
+          </Link>
+          <Link className="browse-card browse-anime" to="/anime">
+            <span>02 / ANIMATION</span><strong>Anime</strong><i aria-hidden="true">↗</i>
+          </Link>
+          <Link className="browse-card browse-series" to="/web-series">
+            <span>03 / FOR THE LONG HAUL</span><strong>Web series</strong><i aria-hidden="true">↗</i>
+          </Link>
+        </div>
       </section>
     </div>
   );
