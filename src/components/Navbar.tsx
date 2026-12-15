@@ -3,8 +3,6 @@ import { useAuth } from '../lib/auth'
 
 const links = [
   { to: '/movies', label: 'Movies' },
-  { to: '/anime', label: 'Anime' },
-  { to: '/web-series', label: 'Web Series' },
 ]
 
 export default function Navbar() {
