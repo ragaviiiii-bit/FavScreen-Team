@@ -25,10 +25,6 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <footer className="api-attribution">
-          <p>Movie and series data from TMDB. Anime data from Jikan (MyAnimeList).</p>
-          <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-        </footer>
       </BrowserRouter>
     </AppProvider>
   );

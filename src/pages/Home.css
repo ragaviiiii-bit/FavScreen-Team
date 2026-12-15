@@ -33,8 +33,6 @@
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  background-position: center;
-  background-size: cover;
 }
 
 .hero-shape {

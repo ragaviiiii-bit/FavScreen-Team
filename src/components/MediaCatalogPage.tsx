@@ -1,74 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import MediaCard from "./MediaCard";
 import type { MediaCategory, MediaItem } from "../data/types";
-import {
-  getPopularMovies,
-  getPopularSeries,
-  getTopAnime,
-  searchAnime,
-  searchMovies,
-  searchSeries,
-} from "../services/api";
 
 type MediaCatalogPageProps = {
+  items: MediaItem[];
   category: MediaCategory;
   title: string;
   description: string;
 };
 
 export default function MediaCatalogPage({
+  items,
   category,
   title,
   description,
 }: MediaCatalogPageProps) {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("All genres");
-  const [items, setItems] = useState<MediaItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    const searchTerm = query.trim();
-    const timeout = window.setTimeout(() => {
-      setLoading(true);
-      setError("");
-
-      const request =
-        category === "Movie"
-          ? searchTerm
-            ? searchMovies(searchTerm, controller.signal)
-            : getPopularMovies(controller.signal)
-          : category === "Series"
-            ? searchTerm
-              ? searchSeries(searchTerm, controller.signal)
-              : getPopularSeries(controller.signal)
-            : searchTerm
-              ? searchAnime(searchTerm, controller.signal)
-              : getTopAnime(controller.signal);
-
-      request
-        .then((results) => {
-          if (active) setItems(results);
-        })
-        .catch((cause: unknown) => {
-          if (active && !(cause instanceof DOMException && cause.name === "AbortError")) {
-            setItems([]);
-            setError(cause instanceof Error ? cause.message : "Could not load titles.");
-          }
-        })
-        .finally(() => {
-          if (active) setLoading(false);
-        });
-    }, searchTerm ? 350 : 0);
-
-    return () => {
-      active = false;
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [category, query]);
 
   const genres = useMemo(
     () => ["All genres", ...Array.from(new Set(items.map((item) => item.genre))).sort()],
@@ -107,11 +55,7 @@ export default function MediaCatalogPage({
           </select>
         </label>
       </div>
-      {loading ? (
-        <p className="loading-state" role="status">Loading {title.toLowerCase()}…</p>
-      ) : error ? (
-        <p className="error-state" role="alert">{error}</p>
-      ) : filteredItems.length ? (
+      {filteredItems.length ? (
         <div className="media-grid">
           {filteredItems.map((item) => (
             <MediaCard key={item.id} item={item} category={category} />

@@ -51,9 +51,21 @@ function isMediaItem(value: unknown): value is MediaItem {
     (typeof value.year === "number" || value.year === null) &&
     typeof value.genre === "string" &&
     typeof value.description === "string" &&
-    (typeof value.posterUrl === "string" || value.posterUrl === null) &&
+    (typeof value.posterUrl === "string" || value.posterUrl === null || value.posterUrl === undefined) &&
     isKind(value.kind)
   );
+}
+
+function withoutRemoteImages(item: MediaItem): MediaItem {
+  return {
+    id: item.id,
+    title: item.title,
+    year: item.year,
+    genre: item.genre,
+    description: item.description,
+    posterUrl: null,
+    kind: item.kind,
+  };
 }
 
 function readFavorites(email: string): StoredFavorites {
@@ -69,7 +81,14 @@ function readFavorites(email: string): StoredFavorites {
     const ids = Array.isArray(parsed.ids)
       ? parsed.ids.filter((id): id is string => typeof id === "string")
       : [];
-    const items = Array.isArray(parsed.items) ? parsed.items.filter(isMediaItem) : [];
+    const storedItems = Array.isArray(parsed.items) ? parsed.items.filter(isMediaItem) : [];
+    const items = storedItems.map(withoutRemoteImages);
+    const hasRemoteImages = Array.isArray(parsed.items) && parsed.items.some(
+      (item) => isRecord(item) && ("backdropUrl" in item || typeof item.posterUrl === "string"),
+    );
+    if (hasRemoteImages) {
+      localStorage.setItem(favoritesKey(email), JSON.stringify({ ids, items }));
+    }
     return { ids, items };
   } catch (error) {
     if (error instanceof SyntaxError) {

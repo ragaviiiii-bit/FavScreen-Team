@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import MediaCard from "../components/MediaCard";
 import { useApp } from "../context/AppContext";
-import { getMediaKindLabel } from "../services/api";
+import { getMediaCategory } from "../data/types";
 
 export default function Favourites() {
   const { user, favoriteItems } = useApp();
@@ -24,7 +24,7 @@ export default function Favourites() {
         </div>
         {favoriteMovies.length ? (
           <div className="media-grid">
-            {favoriteMovies.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
+            {favoriteMovies.map((item) => <MediaCard key={item.id} item={item} category={getMediaCategory(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No movies saved yet.</p>
@@ -36,7 +36,7 @@ export default function Favourites() {
         </div>
         {favoriteAnime.length ? (
           <div className="media-grid">
-            {favoriteAnime.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
+            {favoriteAnime.map((item) => <MediaCard key={item.id} item={item} category={getMediaCategory(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No anime saved yet.</p>
@@ -48,7 +48,7 @@ export default function Favourites() {
         </div>
         {favoriteSeries.length ? (
           <div className="media-grid">
-            {favoriteSeries.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
+            {favoriteSeries.map((item) => <MediaCard key={item.id} item={item} category={getMediaCategory(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No series saved yet.</p>
