@@ -1,133 +1,109 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+
 import "./Home.css";
 
-type Mood = "Edge of my seat" | "A good cry" | "Laugh out loud" | "Blow my mind";
-
-type Item = {
-  id: string;
-  title: string;
-  year: number;
-  genre: string;
-  kind: "Movie" | "Anime" | "Web Series";
-  moods: Mood[];
-  poster_url?: string;
-};
-
-const moods: Mood[] = ["Edge of my seat", "A good cry", "Laugh out loud", "Blow my mind"];
-
-const sample: Item[] = [
-  { id: "1", title: "Dark Knight Rising", year: 2023, genre: "Action", kind: "Movie", moods: ["Edge of my seat"] },
-  { id: "2", title: "Silent Letters", year: 2022, genre: "Drama", kind: "Movie", moods: ["A good cry"] },
-  { id: "3", title: "Pixel Plumbers", year: 2023, genre: "Comedy", kind: "Movie", moods: ["Laugh out loud"] },
-  { id: "4", title: "Mind Maze", year: 2021, genre: "Sci-Fi", kind: "Movie", moods: ["Blow my mind", "Edge of my seat"] },
-  { id: "5", title: "Sakura Blade", year: 2024, genre: "Action", kind: "Anime", moods: ["Edge of my seat"] },
-  { id: "6", title: "Tears of Spring", year: 2020, genre: "Romance", kind: "Anime", moods: ["A good cry"] },
-  { id: "7", title: "Office Chaos", year: 2022, genre: "Comedy", kind: "Web Series", moods: ["Laugh out loud"] },
-  { id: "8", title: "Parallel Lines", year: 2023, genre: "Thriller", kind: "Web Series", moods: ["Blow my mind", "Edge of my seat"] },
+const categories = [
+  {
+    title: "Movies",
+    description: "Discover blockbuster movies and timeless classics.",
+    image:
+      "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+    link: "/movies",
+  },
+  {
+    title: "Anime",
+    description: "Explore amazing anime worlds and adventures.",
+    image:
+      "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+    link: "/anime",
+  },
+  {
+    title: "Web Series",
+    description: "Find your next favourite series to binge-watch.",
+    image:
+      "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+    link: "/web-series",
+  },
 ];
 
-function Poster({ item, index }: { item: Item; index: number }) {
-  if (item.poster_url) {
-    return <img className="poster" src={item.poster_url} alt={item.title} loading="lazy" />;
-  }
+function Home() {
   return (
-    <div
-      className="poster poster-fallback"
-      style={{ background: `linear-gradient(160deg, hsl(${(index * 47) % 360} 60% 35%), #111)` }}
-      aria-label={item.title}
-    >
-      <span>{item.title.charAt(0)}</span>
-    </div>
-  );
-}
+    <main className="home-page">
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-overlay">
+          <div className="hero-content">
+            <span className="hero-tag">YOUR ENTERTAINMENT WORLD</span>
 
-export default function Home() {
-  const [activeMood, setActiveMood] = useState<Mood>(moods[0]);
+            <h1>
+              Unlimited Stories.
+              <br />
+              Endless <span>Entertainment.</span>
+            </h1>
 
-  const premieres = sample.slice(0, 6);
-  const moodPicks = sample.filter((i) => i.moods.includes(activeMood));
-  const top10 = sample.slice(0, 10);
+            <p>
+              Discover your next obsession. Explore movies, anime
+              and web series all in one place.
+            </p>
 
-  return (
-    <main className="home">
-      <section className="hero">
-        <div className="hero-content">
-          <h1>
-            Cinema, in a <em>new light.</em>
-          </h1>
-          <p>
-            Movies, anime and web series in one shared catalogue. Add your
-            favourites and build your own list.
-          </p>
-          <div className="hero-actions">
-            <Link to="/movies" className="btn btn-primary">Start browsing</Link>
-            <Link to="/login" className="btn btn-ghost">Join free</Link>
+            <div className="hero-buttons">
+              <a href="/movies" className="primary-btn">
+                ▶ Explore Movies
+              </a>
+
+              <a href="/anime" className="secondary-btn">
+                Explore Anime
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Premieres</h2>
-          <Link to="/movies">See all</Link>
+      {/* Category Section */}
+      <section className="category-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-label">EXPLORE YOUR WORLD</span>
+            <h2>What are you watching today?</h2>
+          </div>
         </div>
-        <div className="row">
-          {premieres.map((item, i) => (
-            <article className="card card-wide" key={item.id}>
-              <Poster item={item} index={i} />
-              <h3>{item.title}</h3>
-              <p>{item.kind} · {item.year}</p>
-            </article>
-          ))}
-        </div>
-      </section>
 
-      <section className="section">
-        <div className="section-head">
-          <h2>What do you <em>feel like</em> watching?</h2>
-        </div>
-        <div className="moods" role="tablist">
-          {moods.map((m) => (
-            <button
-              key={m}
-              role="tab"
-              aria-selected={m === activeMood}
-              className={m === activeMood ? "mood active" : "mood"}
-              onClick={() => setActiveMood(m)}
+        <div className="category-grid">
+          {categories.map((category) => (
+            <a
+              href={category.link}
+              className="category-card"
+              key={category.title}
             >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="row">
-          {moodPicks.map((item, i) => (
-            <article className="card" key={item.id}>
-              <Poster item={item} index={i} />
-              <h3>{item.title}</h3>
-              <p>{item.genre} · {item.year}</p>
-            </article>
+              <img src={category.image} alt={category.title} />
+
+              <div className="category-overlay">
+                <h3>{category.title}</h3>
+                <p>{category.description}</p>
+                <span>Explore Now →</span>
+              </div>
+            </a>
           ))}
         </div>
       </section>
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Top 10 tonight</h2>
-        </div>
-        <div className="row">
-          {top10.map((item, i) => (
-            <article className="card" key={item.id}>
-              <Poster item={item} index={i} />
-              <div className="rank-line">
-                <span className="rank">{String(i + 1).padStart(2, "0")}</span>
-                <h3>{item.title}</h3>
-              </div>
-              <p>{item.kind}</p>
-            </article>
-          ))}
-        </div>
+      {/* Welcome Section */}
+      <section className="welcome-section">
+        <span>MADE FOR ENTERTAINMENT LOVERS</span>
+        <h2>Your favourites. Your collection.</h2>
+        <p>
+          Build your personal collection, save your favourite titles
+          and discover something new every day with FavScreen.
+        </p>
       </section>
+
+      {/* Footer */}
+      <footer className="home-footer">
+        <h2>FAV<span>SCREEN</span></h2>
+        <p>Your world of movies, anime and web series.</p>
+        <p>© 2026 FavScreen. All rights reserved.</p>
+      </footer>
     </main>
   );
 }
+
+export default Home;
