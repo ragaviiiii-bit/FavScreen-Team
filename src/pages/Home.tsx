@@ -81,6 +81,9 @@ export default function Home() {
   return (
     <div className="home">
       <section className="hero">
+        <Link to="/login" className="hero-favorites">
+          <span aria-hidden="true">♡</span> Favorites
+        </Link>
         <div className="hero-content">
           <p className="hero-eyebrow">YOUR NEXT GREAT WATCH STARTS HERE</p>
           <h1>
@@ -219,6 +222,8 @@ export default function Home() {
           </div>
         </article>
       </section>
+
+      <footer className="home-footer">happiness movies</footer>
     </div>
   );
 }

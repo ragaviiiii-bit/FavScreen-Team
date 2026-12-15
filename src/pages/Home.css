@@ -1,5 +1,5 @@
 .home {
-  --accent: #1ed760;
+  --accent: #e87524;
   --surface: #151518;
   --muted: #a4a4aa;
   width: calc(100% + 48px);
@@ -36,6 +36,35 @@
     radial-gradient(ellipse at 77% 31%, rgba(255, 104, 22, 0.95), transparent 28%),
     radial-gradient(ellipse at 84% 47%, rgba(157, 36, 16, 0.8), transparent 47%),
     linear-gradient(125deg, #101015 12%, #40200f 54%, #141216 88%);
+}
+
+.hero-favorites {
+  position: absolute;
+  z-index: 2;
+  top: 1.5rem;
+  right: max(2rem, calc((100% - 1120px) / 2));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(12, 12, 14, 0.45);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.hero-favorites span {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.hero-favorites:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .hero::before {
@@ -122,11 +151,11 @@
 
 .home .btn-primary {
   background: var(--accent);
-  color: #071109;
+  color: #140b06;
 }
 
 .home .btn-primary:hover {
-  background: #45e77b;
+  background: #f08a40;
 }
 
 .home .btn-ghost {
@@ -228,7 +257,7 @@
   bottom: 10%;
   width: 170px;
   height: 170px;
-  background: rgba(30, 215, 96, 0.09);
+  background: rgba(232, 117, 36, 0.09);
   filter: blur(55px);
 }
 
@@ -401,8 +430,8 @@
 
 .mood.active {
   border-color: var(--accent);
-  background: #112017;
-  box-shadow: inset 0 0 0 1px rgba(30, 215, 96, 0.14);
+  background: #21150f;
+  box-shadow: inset 0 0 0 1px rgba(232, 117, 36, 0.14);
 }
 
 .mood-icon {
@@ -463,7 +492,7 @@
   border: 1px solid #29292e;
   border-radius: 15px;
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(30, 215, 96, 0.08), transparent 45%),
+    radial-gradient(ellipse at 100% 0%, rgba(232, 117, 36, 0.08), transparent 45%),
     #141417;
 }
 
@@ -517,6 +546,16 @@
   line-height: 1.6;
 }
 
+.home-footer {
+  width: min(100% - 4rem, 1200px);
+  margin: 3rem auto 0;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid #29292e;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 @media (max-width: 760px) {
   .hero {
     min-height: 490px;
@@ -524,6 +563,11 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 5rem 1.4rem 1.6rem;
+  }
+
+  .hero-favorites {
+    top: 1rem;
+    right: 1.25rem;
   }
 
   .hero::before {
@@ -563,6 +607,10 @@
   .spotlight-img .poster {
     min-height: 220px;
     max-height: 300px;
+  }
+
+  .home-footer {
+    width: calc(100% - 2.5rem);
   }
 }
 
