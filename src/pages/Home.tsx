@@ -1,30 +1,38 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import MediaCard from "../components/MediaCard";
 import { useApp } from "../context/AppContext";
-import { anime } from "../data/anime";
-import { movies } from "../data/movies";
-import { series } from "../data/series";
 import type { MediaCategory, MediaItem } from "../data/types";
+import {
+  getMediaKindLabel,
+  getPopularMovies,
+  getPopularSeries,
+  getTopAnime,
+} from "../services/api";
 import "./Home.css";
 
-const allMedia = [
-  ...movies.map((item) => ({ item, category: "Movie" as const })),
-  ...anime.map((item) => ({ item, category: "Anime" as const })),
-  ...series.map((item) => ({ item, category: "Series" as const })),
-];
-const siteYear = new Date().getFullYear();
+type HomeSection = "movies" | "series" | "anime";
+type HomeData = Record<HomeSection, MediaItem[]>;
+type SectionStatus = Record<HomeSection, boolean>;
+type SectionErrors = Record<HomeSection, string>;
 
 function MediaRow({
   title,
   kicker,
   items,
   category,
+  loading,
+  error,
 }: {
   title: string;
   kicker: string;
   items: MediaItem[];
   category: MediaCategory;
+  loading: boolean;
+  error: string;
 }) {
+  const route = category === "Movie" ? "/movies" : category === "Anime" ? "/anime" : "/series";
+
   return (
     <section className="home-section">
       <div className="section-heading">
@@ -32,30 +40,81 @@ function MediaRow({
           <p className="eyebrow">{kicker}</p>
           <h2>{title}</h2>
         </div>
-        <Link
-          to={category === "Movie" ? "/movies" : category === "Anime" ? "/anime" : "/series"}
-          className="text-link"
-        >
+        <Link to={route} className="text-link">
           {category === "Series" ? "See all" : "View all"} <span aria-hidden="true">→</span>
         </Link>
       </div>
-      <div className="media-row">
-        {items.map((item) => (
-          <MediaCard key={item.id} item={item} category={category} />
-        ))}
-      </div>
+      {loading ? (
+        <p className="loading-state" role="status">Loading {title.toLowerCase()}…</p>
+      ) : error ? (
+        <p className="error-state" role="alert">{error}</p>
+      ) : items.length ? (
+        <div className="media-row">
+          {items.slice(0, 8).map((item) => (
+            <MediaCard key={item.id} item={item} category={category} />
+          ))}
+        </div>
+      ) : (
+        <p className="empty-state">No titles are available right now.</p>
+      )}
     </section>
   );
 }
 
 export default function Home() {
-  const { user, favorites } = useApp();
-  const favoriteItems = allMedia.filter(({ item }) => favorites.includes(item.id));
+  const { user, favorites, favoriteItems } = useApp();
+  const [data, setData] = useState<HomeData>({ movies: [], series: [], anime: [] });
+  const [loading, setLoading] = useState<SectionStatus>({ movies: true, series: true, anime: true });
+  const [errors, setErrors] = useState<SectionErrors>({ movies: "", series: "", anime: "" });
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const requests = [
+      ["movies", getPopularMovies],
+      ["series", getPopularSeries],
+      ["anime", getTopAnime],
+    ] as const;
+
+    requests.forEach(([section, load]) => {
+      void load(controller.signal)
+        .then((items) => {
+          if (active) setData((current) => ({ ...current, [section]: items }));
+        })
+        .catch((cause: unknown) => {
+          if (active && !(cause instanceof DOMException && cause.name === "AbortError")) {
+            setErrors((current) => ({
+              ...current,
+              [section]: cause instanceof Error ? cause.message : "Could not load titles.",
+            }));
+          }
+        })
+        .finally(() => {
+          if (active) setLoading((current) => ({ ...current, [section]: false }));
+        });
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  const featuredBackdrop = data.movies[0]?.backdropUrl;
+  const savedTitles = favoriteItems.filter((item) => favorites.includes(item.id));
 
   return (
     <div className="home-page">
       <section className="home-hero">
-        <div className="hero-art" aria-hidden="true">
+        <div
+          className="hero-art"
+          aria-hidden="true"
+          style={featuredBackdrop
+            ? {
+                backgroundImage: `linear-gradient(90deg, rgba(7, 7, 9, 0.96) 0%, rgba(7, 7, 9, 0.76) 44%, rgba(7, 7, 9, 0.1) 100%), linear-gradient(0deg, #0b0b0d 0%, transparent 28%), url("${featuredBackdrop}")`,
+              }
+            : undefined}
+        >
           <span className="hero-shape hero-shape-one" />
           <span className="hero-shape hero-shape-two" />
           <span className="hero-glow" />
@@ -64,8 +123,8 @@ export default function Home() {
           <p className="eyebrow">YOUR NEXT GREAT WATCH STARTS HERE</p>
           <h1>Stories that stay with you.</h1>
           <p>
-            Find your next favourite in a world of unforgettable movies and
-            anime. Your watchlist starts here.
+            Find your next favourite in a world of unforgettable movies, anime
+            and series. Your watchlist starts here.
           </p>
           <div className="hero-actions">
             <Link to="/movies" className="button button-primary">Browse Movies</Link>
@@ -105,33 +164,44 @@ export default function Home() {
             <p>Log in to save the movies, anime and series you love.</p>
             <Link to="/login" className="text-link">Login / Join free <span aria-hidden="true">→</span></Link>
           </div>
-        ) : favoriteItems.length === 0 ? (
+        ) : savedTitles.length === 0 ? (
           <div className="collection-note">
             <span className="collection-heart" aria-hidden="true">♡</span>
             <p>Your collection is waiting. Tap a heart on any title to save it here.</p>
           </div>
         ) : (
           <div className="media-row">
-            {favoriteItems.slice(0, 6).map(({ item, category }) => (
-              <MediaCard
-                key={item.id}
-                item={item}
-                category={category}
-              />
+            {savedTitles.slice(0, 6).map((item) => (
+              <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />
             ))}
           </div>
         )}
       </section>
 
-      <MediaRow title="Trending Movies" kicker="ON EVERYONE'S WATCHLIST" items={movies.slice(0, 8)} category="Movie" />
-      <MediaRow title="Popular Anime" kicker="ANIMATION THAT MOVES YOU" items={anime.slice(0, 8)} category="Anime" />
-      <MediaRow title="Popular Series" kicker="YOUR NEXT BINGE STARTS HERE" items={series.slice(0, 8)} category="Series" />
-
-      <footer className="site-footer">
-        <Link to="/" className="footer-brand">FavScreen</Link>
-        <span>Find a story worth staying in for.</span>
-        <span>© {siteYear} FavScreen</span>
-      </footer>
+      <MediaRow
+        title="Trending Movies"
+        kicker="ON EVERYONE'S WATCHLIST"
+        items={data.movies}
+        category="Movie"
+        loading={loading.movies}
+        error={errors.movies}
+      />
+      <MediaRow
+        title="Popular Anime"
+        kicker="ANIMATION THAT MOVES YOU"
+        items={data.anime}
+        category="Anime"
+        loading={loading.anime}
+        error={errors.anime}
+      />
+      <MediaRow
+        title="Popular Series"
+        kicker="YOUR NEXT BINGE STARTS HERE"
+        items={data.series}
+        category="Series"
+        loading={loading.series}
+        error={errors.series}
+      />
     </div>
   );
 }

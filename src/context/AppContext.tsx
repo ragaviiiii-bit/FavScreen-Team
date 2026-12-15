@@ -1,18 +1,32 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { MediaItem, MediaKind } from "../data/types";
 
 type AppUser = { email: string };
 
 type AppContextValue = {
   user: AppUser | null;
   favorites: string[];
+  favoriteItems: MediaItem[];
   login: (email: string) => void;
   logout: () => void;
-  toggleFavorite: (id: string) => void;
+  toggleFavorite: (item: MediaItem) => void;
   isFavorite: (id: string) => boolean;
+};
+
+type AppState = {
+  user: AppUser | null;
+  favorites: string[];
+  favoriteItems: MediaItem[];
+};
+
+type StoredFavorites = {
+  ids: string[];
+  items: MediaItem[];
 };
 
 const USER_STORAGE_KEY = "favscreen:user";
 const FAVORITES_STORAGE_PREFIX = "favscreen:favorites:";
+const emptyFavorites: StoredFavorites = { ids: [], items: [] };
 
 function favoritesKey(email: string): string {
   return `${FAVORITES_STORAGE_PREFIX}${encodeURIComponent(email.toLowerCase())}`;
@@ -23,50 +37,103 @@ function readUser(): AppUser | null {
   return email ? { email } : null;
 }
 
-function readFavorites(email: string): string[] {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isMediaItem(value: unknown): value is MediaItem {
+  if (!isRecord(value)) return false;
+  const isKind = (kind: unknown): kind is MediaKind =>
+    kind === "movie" || kind === "series" || kind === "anime";
+  return (
+    typeof value.id === "string" &&
+    typeof value.title === "string" &&
+    (typeof value.year === "number" || value.year === null) &&
+    typeof value.genre === "string" &&
+    typeof value.description === "string" &&
+    (typeof value.posterUrl === "string" || value.posterUrl === null) &&
+    isKind(value.kind)
+  );
+}
+
+function readFavorites(email: string): StoredFavorites {
   const stored = localStorage.getItem(favoritesKey(email));
-  return stored ? stored.split("\n").filter(Boolean) : [];
+  if (!stored) return emptyFavorites;
+  if (!stored.trimStart().startsWith("{")) {
+    return { ids: stored.split("\n").filter(Boolean), items: [] };
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    if (!isRecord(parsed)) return emptyFavorites;
+    const ids = Array.isArray(parsed.ids)
+      ? parsed.ids.filter((id): id is string => typeof id === "string")
+      : [];
+    const items = Array.isArray(parsed.items) ? parsed.items.filter(isMediaItem) : [];
+    return { ids, items };
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      console.warn("Could not read saved favourites because the stored data is invalid.");
+      return emptyFavorites;
+    }
+    throw error;
+  }
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AppUser | null>(readUser);
-  const [favorites, setFavorites] = useState<string[]>(() =>
-    user ? readFavorites(user.email) : [],
-  );
+  const [state, setState] = useState<AppState>(() => {
+    const user = readUser();
+    const saved = user ? readFavorites(user.email) : emptyFavorites;
+    return { user, favorites: saved.ids, favoriteItems: saved.items };
+  });
 
   function login(email: string) {
     const signedInUser = { email: email.trim().toLowerCase() };
     localStorage.setItem(USER_STORAGE_KEY, signedInUser.email);
-    setUser(signedInUser);
-    setFavorites(readFavorites(signedInUser.email));
+    const saved = readFavorites(signedInUser.email);
+    setState({ user: signedInUser, favorites: saved.ids, favoriteItems: saved.items });
   }
 
   function logout() {
     localStorage.removeItem(USER_STORAGE_KEY);
-    setUser(null);
-    setFavorites([]);
+    setState({ user: null, favorites: [], favoriteItems: [] });
   }
 
-  function toggleFavorite(id: string) {
-    if (!user) return;
+  function toggleFavorite(item: MediaItem) {
+    if (!state.user) return;
 
-    const nextFavorites = favorites.includes(id)
-      ? favorites.filter((favoriteId) => favoriteId !== id)
-      : [...favorites, id];
+    const isSaved = state.favorites.includes(item.id);
+    const nextItems = isSaved
+      ? state.favoriteItems.filter((favorite) => favorite.id !== item.id)
+      : [...state.favoriteItems.filter((favorite) => favorite.id !== item.id), item];
+    const nextFavorites = isSaved
+      ? state.favorites.filter((favoriteId) => favoriteId !== item.id)
+      : [...state.favorites.filter((favoriteId) => favoriteId !== item.id), item.id];
 
-    localStorage.setItem(favoritesKey(user.email), nextFavorites.join("\n"));
-    setFavorites(nextFavorites);
+    localStorage.setItem(
+      favoritesKey(state.user.email),
+      JSON.stringify({ ids: nextFavorites, items: nextItems } satisfies StoredFavorites),
+    );
+    setState({ ...state, favorites: nextFavorites, favoriteItems: nextItems });
   }
 
   function isFavorite(id: string) {
-    return favorites.includes(id);
+    return state.favorites.includes(id);
   }
 
   return (
     <AppContext.Provider
-      value={{ user, favorites, login, logout, toggleFavorite, isFavorite }}
+      value={{
+        user: state.user,
+        favorites: state.favorites,
+        favoriteItems: state.favoriteItems,
+        login,
+        logout,
+        toggleFavorite,
+        isFavorite,
+      }}
     >
       {children}
     </AppContext.Provider>

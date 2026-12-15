@@ -16,6 +16,7 @@ export default function MediaCard({ item, category }: MediaCardProps) {
   const { user, isFavorite, toggleFavorite } = useApp();
   const navigate = useNavigate();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     if (!detailsOpen) return;
@@ -36,7 +37,7 @@ export default function MediaCard({ item, category }: MediaCardProps) {
       navigate("/login");
       return;
     }
-    toggleFavorite(item.id);
+    toggleFavorite(item);
   }
 
   return (
@@ -49,8 +50,14 @@ export default function MediaCard({ item, category }: MediaCardProps) {
           aria-label={`View details for ${item.title}`}
         >
           <span className="poster-frame">
-            {item.posterUrl ? (
-              <img className="poster-image" src={item.posterUrl} alt="" loading="lazy" />
+            {item.posterUrl && !imageFailed ? (
+              <img
+                className="poster-image"
+                src={item.posterUrl}
+                alt=""
+                loading="lazy"
+                onError={() => setImageFailed(true)}
+              />
             ) : (
               <span className="poster-placeholder" style={posterStyle} aria-hidden="true">
                 {item.title.charAt(0)}
@@ -59,7 +66,7 @@ export default function MediaCard({ item, category }: MediaCardProps) {
             <span className="poster-shade" />
           </span>
           <span className="media-card__title">{item.title}</span>
-          <span className="media-card__meta">{item.year} <span aria-hidden="true">·</span> {item.genre}</span>
+          <span className="media-card__meta">{item.year ?? "—"} <span aria-hidden="true">·</span> {item.genre}</span>
         </button>
         <button
           type="button"
@@ -89,8 +96,8 @@ export default function MediaCard({ item, category }: MediaCardProps) {
               ×
             </button>
             <div className="details-poster">
-              {item.posterUrl ? (
-                <img src={item.posterUrl} alt="" />
+              {item.posterUrl && !imageFailed ? (
+                <img src={item.posterUrl} alt="" onError={() => setImageFailed(true)} />
               ) : (
                 <span style={posterStyle} aria-hidden="true">{item.title.charAt(0)}</span>
               )}
@@ -98,7 +105,7 @@ export default function MediaCard({ item, category }: MediaCardProps) {
             <div className="details-copy">
               <p className="eyebrow">{category}</p>
               <h2 id={`details-${item.id}`}>{item.title}</h2>
-              <p className="details-meta">{item.year} <span aria-hidden="true">·</span> {item.genre}</p>
+              <p className="details-meta">{item.year ?? "—"} <span aria-hidden="true">·</span> {item.genre}</p>
               <p>{item.description}</p>
               <button
                 type="button"

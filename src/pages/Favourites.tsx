@@ -1,17 +1,15 @@
 import { Navigate } from "react-router-dom";
 import MediaCard from "../components/MediaCard";
 import { useApp } from "../context/AppContext";
-import { anime } from "../data/anime";
-import { movies } from "../data/movies";
-import { series } from "../data/series";
+import { getMediaKindLabel } from "../services/api";
 
 export default function Favourites() {
-  const { user, favorites } = useApp();
+  const { user, favoriteItems } = useApp();
   if (!user) return <Navigate to="/login" replace />;
 
-  const favoriteMovies = movies.filter((item) => favorites.includes(item.id));
-  const favoriteAnime = anime.filter((item) => favorites.includes(item.id));
-  const favoriteSeries = series.filter((item) => favorites.includes(item.id));
+  const favoriteMovies = favoriteItems.filter((item) => item.kind === "movie");
+  const favoriteAnime = favoriteItems.filter((item) => item.kind === "anime");
+  const favoriteSeries = favoriteItems.filter((item) => item.kind === "series");
 
   return (
     <section className="catalog-page favourites-page">
@@ -26,7 +24,7 @@ export default function Favourites() {
         </div>
         {favoriteMovies.length ? (
           <div className="media-grid">
-            {favoriteMovies.map((item) => <MediaCard key={item.id} item={item} category="Movie" />)}
+            {favoriteMovies.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No movies saved yet.</p>
@@ -38,7 +36,7 @@ export default function Favourites() {
         </div>
         {favoriteAnime.length ? (
           <div className="media-grid">
-            {favoriteAnime.map((item) => <MediaCard key={item.id} item={item} category="Anime" />)}
+            {favoriteAnime.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No anime saved yet.</p>
@@ -50,7 +48,7 @@ export default function Favourites() {
         </div>
         {favoriteSeries.length ? (
           <div className="media-grid">
-            {favoriteSeries.map((item) => <MediaCard key={item.id} item={item} category="Series" />)}
+            {favoriteSeries.map((item) => <MediaCard key={item.id} item={item} category={getMediaKindLabel(item.kind)} />)}
           </div>
         ) : (
           <p className="empty-state">No series saved yet.</p>

@@ -478,6 +478,31 @@ a {
   text-align: center;
 }
 
+.loading-state,
+.error-state {
+  padding: 1.2rem 0;
+  color: var(--muted);
+}
+
+.error-state {
+  color: #ff7b82;
+}
+
+.api-attribution {
+  width: min(100% - 3rem, 1440px);
+  margin: 0 auto;
+  padding: 1.25rem 0 1.6rem;
+  border-top: 1px solid var(--border);
+  color: #85858d;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.api-attribution p {
+  margin: 0.2rem 0;
+}
+
 .favorite-group {
   margin-top: 2.4rem;
 }
@@ -664,6 +689,10 @@ a {
 
   .catalog-page {
     padding-top: 2.2rem;
+  }
+
+  .api-attribution {
+    width: calc(100% - 2.2rem);
   }
 }
 
