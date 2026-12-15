@@ -1,54 +1,79 @@
-import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
-import { useAuth } from '../lib/auth'
+import { useState, type FormEvent } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { useApp } from "../context/AppContext";
 
 export default function Login() {
-  const { session } = useAuth()
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { user, login } = useApp();
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  if (session) return <Navigate to="/user" replace />
-  if (!supabase)
-    return <p role="alert">Login isn't set up yet: copy .env.example to .env, add your Supabase keys, and restart the dev server.</p>
+  if (user) return <Navigate to="/" replace />;
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!supabase) return
-    setBusy(true)
-    setMessage('')
-    const { error } =
-      mode === 'login'
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password })
-    setBusy(false)
-    if (error) setMessage(error.message)
-    else if (mode === 'signup') setMessage('Check your email to confirm your account.')
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    login(email);
   }
 
   return (
-    <section className="auth">
-      <h1>{mode === 'login' ? 'Log in' : 'Create account'}</h1>
-      <form onSubmit={submit}>
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
-        </label>
-        <button type="submit" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Sign up'}
-        </button>
-      </form>
-      {message && <p role="alert">{message}</p>}
-      <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
-        {mode === 'login' ? 'No account? Sign up' : 'Have an account? Log in'}
-      </button>
+    <section className="auth-page">
+      <div className="auth-panel">
+        <Link to="/" className="auth-brand">Fav<span>Screen</span></Link>
+        <p className="eyebrow">{isRegistering ? "START YOUR COLLECTION" : "WELCOME BACK"}</p>
+        <h1>{isRegistering ? "Create your account" : "Login to FavScreen"}</h1>
+        <p className="auth-intro">
+          {isRegistering
+            ? "Join free to save the movies and anime you love."
+            : "Your next favourite is only a few clicks away."}
+        </p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label>
+            Email address
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              autoComplete={isRegistering ? "new-password" : "current-password"}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 6 characters"
+              minLength={6}
+              required
+            />
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button type="submit" className="button button-primary auth-submit">
+            {isRegistering ? "Create account" : "Login"}
+          </button>
+        </form>
+        <p className="auth-toggle">
+          {isRegistering ? "Already have an account?" : "New to FavScreen?"}
+          <button type="button" onClick={() => setIsRegistering(!isRegistering)}>
+            {isRegistering ? " Login" : " Register"}
+          </button>
+        </p>
+        <p className="auth-demo-note">Demo account only. Your password is not stored.</p>
+      </div>
     </section>
-  )
+  );
 }

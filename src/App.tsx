@@ -1,29 +1,29 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from './lib/auth'
-import Navbar from './components/Navbar'
-import Home from "./pages/Home"
-import Placeholder from './pages/Placeholder'
-import Login from './pages/Login'
-import User from './pages/User'
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import { AppProvider } from "./context/AppContext";
+import Anime from "./pages/Anime";
+import Favourites from "./pages/Favourites";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Movies from "./pages/Movies";
+import "./App.css";
 
 export default function App() {
   return (
-    <AuthProvider>
+    <AppProvider>
       <BrowserRouter>
         <Navbar />
         <main className="page">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/movies" element={<Placeholder title="Movies" />} />
-            <Route path="/anime" element={<Placeholder title="Anime" />} />
-            <Route path="/web-series" element={<Placeholder title="Web Series" />} />
+            <Route path="/movies" element={<Movies />} />
+            <Route path="/anime" element={<Anime />} />
+            <Route path="/favourites" element={<Favourites />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/user" element={<User />} />
-            <Route path="*" element={<Placeholder title="Page not found" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
       </BrowserRouter>
-    </AuthProvider>
-  )
+    </AppProvider>
+  );
 }

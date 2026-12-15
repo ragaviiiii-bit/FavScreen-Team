@@ -1,229 +1,128 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
+import MediaCard from "../components/MediaCard";
+import { useApp } from "../context/AppContext";
+import { anime } from "../data/anime";
+import { movies } from "../data/movies";
+import type { MediaItem } from "../data/types";
 import "./Home.css";
 
-type Mood = "Edge of my seat" | "A good cry" | "Laugh out loud" | "Blow my mind";
-type Kind = "Movie" | "Anime" | "Web Series";
+const allMedia = [...movies, ...anime];
+const siteYear = new Date().getFullYear();
 
-type CatalogueItem = {
-  id: string;
-  title: string;
-  year: number;
-  genre: string;
-  kind: Kind;
-  moods: Mood[];
-  poster_url?: string;
-};
-
-const moods: Mood[] = [
-  "Edge of my seat",
-  "A good cry",
-  "Laugh out loud",
-  "Blow my mind",
-];
-
-const catalogue: CatalogueItem[] = [
-  { id: "emberline", title: "Emberline", year: 2025, genre: "Adventure", kind: "Movie", moods: ["Edge of my seat", "Blow my mind"] },
-  { id: "last-light", title: "The Last Light", year: 2024, genre: "Drama", kind: "Movie", moods: ["A good cry"] },
-  { id: "little-planet", title: "Little Planet", year: 2025, genre: "Comedy", kind: "Movie", moods: ["Laugh out loud"] },
-  { id: "blue-hour", title: "Blue Hour", year: 2024, genre: "Mystery", kind: "Web Series", moods: ["Edge of my seat", "Blow my mind"] },
-  { id: "paper-moons", title: "Paper Moons", year: 2025, genre: "Romance", kind: "Anime", moods: ["A good cry"] },
-  { id: "neon-forest", title: "Neon Forest", year: 2023, genre: "Sci-Fi", kind: "Anime", moods: ["Blow my mind", "Edge of my seat"] },
-  { id: "weekend-plan", title: "The Weekend Plan", year: 2024, genre: "Comedy", kind: "Web Series", moods: ["Laugh out loud"] },
-  { id: "northbound", title: "Northbound", year: 2025, genre: "Thriller", kind: "Movie", moods: ["Edge of my seat"] },
-  { id: "tide-song", title: "A Tide-Song Summer", year: 2023, genre: "Drama", kind: "Movie", moods: ["A good cry", "Blow my mind"] },
-  { id: "odd-hours", title: "Odd Hours", year: 2024, genre: "Comedy", kind: "Web Series", moods: ["Laugh out loud", "Blow my mind"] },
-];
-
-function Poster({
-  item,
-  index,
-  wide = false,
+function MediaRow({
+  title,
+  kicker,
+  items,
+  category,
 }: {
-  item: CatalogueItem;
-  index: number;
-  wide?: boolean;
+  title: string;
+  kicker: string;
+  items: MediaItem[];
+  category: "Movie" | "Anime";
 }) {
-  const className = wide ? "poster poster-wide" : "poster";
-
-  if (item.poster_url) {
-    return (
-      <img
-        className={className}
-        src={item.poster_url}
-        alt={item.title}
-        loading="lazy"
-      />
-    );
-  }
-
   return (
-    <div
-      className={`${className} poster-fallback`}
-      style={{
-        background: `linear-gradient(155deg, hsl(${(index * 43 + 14) % 360} 58% 36%), #101014 78%)`,
-      }}
-      role="img"
-      aria-label={item.title}
-    >
-      <span aria-hidden="true">{item.title.charAt(0)}</span>
-    </div>
+    <section className="home-section">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{kicker}</p>
+          <h2>{title}</h2>
+        </div>
+        <Link to={category === "Movie" ? "/movies" : "/anime"} className="text-link">
+          View all <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      <div className="media-row">
+        {items.map((item) => (
+          <MediaCard key={item.id} item={item} category={category} />
+        ))}
+      </div>
+    </section>
   );
 }
 
 export default function Home() {
-  const [activeMood, setActiveMood] = useState<Mood>(moods[0]);
-  const premieres = catalogue.slice(0, 6);
-  const moodPicks = catalogue.filter((item) => item.moods.includes(activeMood));
-  const featured = catalogue[0];
-  const spotlight = catalogue[8];
+  const { user, favorites } = useApp();
+  const favoriteItems = allMedia.filter((item) => favorites.includes(item.id));
 
   return (
-    <div className="home">
-      <section className="hero">
-        <Link to="/login" className="hero-favorites">
-          <span aria-hidden="true">♡</span> Favorites
-        </Link>
-        <div className="hero-content">
-          <p className="hero-eyebrow">YOUR NEXT GREAT WATCH STARTS HERE</p>
-          <h1>
-            Cinema, in a <em>new light.</em>
-          </h1>
-          <p className="hero-description">
-            Discover movies, anime and series worth staying in for. Find your
-            next favourite, all in one place.
+    <div className="home-page">
+      <section className="home-hero">
+        <div className="hero-art" aria-hidden="true">
+          <span className="hero-shape hero-shape-one" />
+          <span className="hero-shape hero-shape-two" />
+          <span className="hero-glow" />
+        </div>
+        <div className="hero-copy">
+          <p className="eyebrow">YOUR NEXT GREAT WATCH STARTS HERE</p>
+          <h1>Stories that stay with you.</h1>
+          <p>
+            Find your next favourite in a world of unforgettable movies and
+            anime. Your watchlist starts here.
           </p>
           <div className="hero-actions">
-            <Link to="/movies" className="btn btn-primary">
-              Start browsing <span aria-hidden="true">→</span>
-            </Link>
-            <Link to="/login" className="btn btn-ghost">
-              Join free
-            </Link>
+            <Link to="/movies" className="button button-primary">Browse Movies</Link>
+            <Link to="/anime" className="button button-outline">Browse Anime</Link>
           </div>
         </div>
-
-        <div className="hero-now">
-          <div className="hero-now-thumb">
-            <Poster item={featured} index={0} />
-          </div>
-          <div className="hero-now-copy">
-            <small>Now featured</small>
-            <strong>{featured.title}</strong>
-            <span>{featured.genre} · {featured.year}</span>
-          </div>
-          <span className="hero-now-play" aria-hidden="true">▶</span>
+        <div className="hero-caption">
+          <span className="caption-dot" />
+          <span>Stories for every kind of night</span>
         </div>
-        <span className="hero-orb hero-orb-one" aria-hidden="true" />
-        <span className="hero-orb hero-orb-two" aria-hidden="true" />
       </section>
 
-      <section className="section">
-        <div className="section-head">
+      <section className="join-banner">
+        <div>
+          <p className="eyebrow">MAKE IT YOURS</p>
+          <h2>One place for everything you love.</h2>
+          <p>Join free to save favourites and build a collection that feels like you.</p>
+        </div>
+        <Link to={user ? "/favourites" : "/login"} className="button button-primary">
+          {user ? "View your favourites" : "Login / Join free"}
+        </Link>
+      </section>
+
+      <section className="home-section favorites-preview">
+        <div className="section-heading">
           <div>
-            <p className="section-kicker">JUST DROPPED</p>
-            <h2>Premieres</h2>
+            <p className="eyebrow">YOUR PERSONAL COLLECTION</p>
+            <h2>Your Favourites</h2>
           </div>
-          <Link to="/movies">See all <span aria-hidden="true">→</span></Link>
+          {user && favorites.length > 0 && (
+            <Link to="/favourites" className="text-link">See all <span aria-hidden="true">→</span></Link>
+          )}
         </div>
-        <div className="row">
-          {premieres.map((item, index) => (
-            <article className="card card-wide" key={item.id}>
-              <div className="poster-box">
-                <Poster item={item} index={index} wide />
-                <span className="badge">{String(index + 1).padStart(2, "0")}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.kind} <span aria-hidden="true">·</span> {item.year}</p>
-            </article>
-          ))}
-        </div>
+        {!user ? (
+          <div className="collection-note">
+            <span className="collection-heart" aria-hidden="true">♡</span>
+            <p>Log in to save the movies and anime you love.</p>
+            <Link to="/login" className="text-link">Login / Join free <span aria-hidden="true">→</span></Link>
+          </div>
+        ) : favoriteItems.length === 0 ? (
+          <div className="collection-note">
+            <span className="collection-heart" aria-hidden="true">♡</span>
+            <p>Your collection is waiting. Tap a heart on any title to save it here.</p>
+          </div>
+        ) : (
+          <div className="media-row">
+            {favoriteItems.slice(0, 6).map((item) => (
+              <MediaCard
+                key={item.id}
+                item={item}
+                category={movies.some((movie) => movie.id === item.id) ? "Movie" : "Anime"}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
-      <section className="section">
-        <div className="section-head">
-          <div>
-            <p className="section-kicker">PICK YOUR VIBE</p>
-            <h2>What do you feel like watching?</h2>
-          </div>
-        </div>
-        <div className="moods" aria-label="Filter by mood">
-          {moods.map((mood, index) => (
-            <button
-              key={mood}
-              type="button"
-              aria-pressed={mood === activeMood}
-              className={mood === activeMood ? "mood active" : "mood"}
-              onClick={() => setActiveMood(mood)}
-            >
-              <span className="mood-icon" aria-hidden="true">
-                {["↗", "♡", "☺", "✦"][index]}
-              </span>
-              <span>
-                <small>MOOD {String(index + 1).padStart(2, "0")}</small>
-                {mood}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="row">
-          {moodPicks.map((item, index) => (
-            <article className="card" key={item.id}>
-              <Poster item={item} index={index + 2} />
-              <h3>{item.title}</h3>
-              <p>{item.genre} <span aria-hidden="true">·</span> {item.year}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <MediaRow title="Trending Movies" kicker="ON EVERYONE'S WATCHLIST" items={movies.slice(0, 8)} category="Movie" />
+      <MediaRow title="Popular Anime" kicker="ANIMATION THAT MOVES YOU" items={anime.slice(0, 8)} category="Anime" />
 
-      <section className="section">
-        <div className="section-head">
-          <div>
-            <p className="section-kicker">THE CROWD HAS SPOKEN</p>
-            <h2>Top 10 tonight</h2>
-          </div>
-          <Link to="/movies">See the full list <span aria-hidden="true">→</span></Link>
-        </div>
-        <div className="row">
-          {catalogue.map((item, index) => (
-            <article className="card" key={item.id}>
-              <Poster item={item} index={index + 4} />
-              <div className="rank-line">
-                <span className="rank">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{item.title}</h3>
-              </div>
-              <p>{item.kind}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section spotlight-section">
-        <article className="spotlight">
-          <div className="spotlight-img">
-            <Poster item={spotlight} index={8} wide />
-          </div>
-          <div className="spotlight-info">
-            <p className="section-kicker">A FAVSCREEN PICK</p>
-            <small>Spotlight of the month</small>
-            <h2>{spotlight.title}</h2>
-            <p className="spotlight-meta">
-              {spotlight.genre} <span aria-hidden="true">·</span> {spotlight.year}{" "}
-              <span aria-hidden="true">·</span> {spotlight.kind}
-            </p>
-            <p className="spotlight-description">
-              Some stories stay with you long after the credits. Make room for
-              this month's hand-picked discovery.
-            </p>
-            <Link to="/movies" className="btn btn-primary">
-              Explore catalogue <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </article>
-      </section>
-
-      <footer className="home-footer">happiness movies</footer>
+      <footer className="site-footer">
+        <Link to="/" className="footer-brand">FavScreen</Link>
+        <span>Find a story worth staying in for.</span>
+        <span>© {siteYear} FavScreen</span>
+      </footer>
     </div>
   );
 }

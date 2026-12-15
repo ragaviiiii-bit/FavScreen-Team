@@ -1,25 +1,34 @@
-import { NavLink } from 'react-router-dom'
-import { useAuth } from '../lib/auth'
-
-const links = [
-  { to: '/movies', label: 'Movies' },
-  { to: '/anime', label: 'Anime' },
-  { to: '/web-series', label: 'Web Series' },
-]
+import { NavLink, useNavigate } from "react-router-dom";
+import { useApp } from "../context/AppContext";
 
 export default function Navbar() {
-  const { session } = useAuth()
+  const { user, logout } = useApp();
+  const navigate = useNavigate();
+
+  function handleAccountAction() {
+    if (user) {
+      logout();
+      navigate("/");
+      return;
+    }
+    navigate("/login");
+  }
+
   return (
-    <nav className="navbar">
-      <NavLink to="/" className="brand">FavScreen</NavLink>
-      <div className="nav-links">
-        {links.map((l) => (
-          <NavLink key={l.to} to={l.to}>{l.label}</NavLink>
-        ))}
-      </div>
-      <NavLink to={session ? '/user' : '/login'} className="user-btn">
-        {session ? 'User info' : 'Log in'}
+    <header className="site-header">
+      <NavLink to="/" className="brand" aria-label="FavScreen home">
+        <span className="brand-mark">F</span>
+        <span>Fav<span className="brand-accent">Screen</span></span>
       </NavLink>
-    </nav>
-  )
+      <nav className="nav-links" aria-label="Main navigation">
+        <NavLink to="/">Home</NavLink>
+        <NavLink to="/movies">Movies</NavLink>
+        <NavLink to="/anime">Anime</NavLink>
+        <NavLink to="/favourites">Favourites</NavLink>
+      </nav>
+      <button className="account-button" type="button" onClick={handleAccountAction}>
+        {user ? "Logout" : "Login"}
+      </button>
+    </header>
+  );
 }
