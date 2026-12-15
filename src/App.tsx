@@ -6,6 +6,7 @@ import Favourites from "./pages/Favourites";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Movies from "./pages/Movies";
+import Series from "./pages/Series";
 import "./App.css";
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/movies" element={<Movies />} />
             <Route path="/anime" element={<Anime />} />
+            <Route path="/series" element={<Series />} />
             <Route path="/favourites" element={<Favourites />} />
             <Route path="/login" element={<Login />} />
             <Route path="*" element={<Navigate to="/" replace />} />

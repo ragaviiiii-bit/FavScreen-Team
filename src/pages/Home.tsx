@@ -3,10 +3,15 @@ import MediaCard from "../components/MediaCard";
 import { useApp } from "../context/AppContext";
 import { anime } from "../data/anime";
 import { movies } from "../data/movies";
-import type { MediaItem } from "../data/types";
+import { series } from "../data/series";
+import type { MediaCategory, MediaItem } from "../data/types";
 import "./Home.css";
 
-const allMedia = [...movies, ...anime];
+const allMedia = [
+  ...movies.map((item) => ({ item, category: "Movie" as const })),
+  ...anime.map((item) => ({ item, category: "Anime" as const })),
+  ...series.map((item) => ({ item, category: "Series" as const })),
+];
 const siteYear = new Date().getFullYear();
 
 function MediaRow({
@@ -18,7 +23,7 @@ function MediaRow({
   title: string;
   kicker: string;
   items: MediaItem[];
-  category: "Movie" | "Anime";
+  category: MediaCategory;
 }) {
   return (
     <section className="home-section">
@@ -27,8 +32,11 @@ function MediaRow({
           <p className="eyebrow">{kicker}</p>
           <h2>{title}</h2>
         </div>
-        <Link to={category === "Movie" ? "/movies" : "/anime"} className="text-link">
-          View all <span aria-hidden="true">→</span>
+        <Link
+          to={category === "Movie" ? "/movies" : category === "Anime" ? "/anime" : "/series"}
+          className="text-link"
+        >
+          {category === "Series" ? "See all" : "View all"} <span aria-hidden="true">→</span>
         </Link>
       </div>
       <div className="media-row">
@@ -42,7 +50,7 @@ function MediaRow({
 
 export default function Home() {
   const { user, favorites } = useApp();
-  const favoriteItems = allMedia.filter((item) => favorites.includes(item.id));
+  const favoriteItems = allMedia.filter(({ item }) => favorites.includes(item.id));
 
   return (
     <div className="home-page">
@@ -94,7 +102,7 @@ export default function Home() {
         {!user ? (
           <div className="collection-note">
             <span className="collection-heart" aria-hidden="true">♡</span>
-            <p>Log in to save the movies and anime you love.</p>
+            <p>Log in to save the movies, anime and series you love.</p>
             <Link to="/login" className="text-link">Login / Join free <span aria-hidden="true">→</span></Link>
           </div>
         ) : favoriteItems.length === 0 ? (
@@ -104,11 +112,11 @@ export default function Home() {
           </div>
         ) : (
           <div className="media-row">
-            {favoriteItems.slice(0, 6).map((item) => (
+            {favoriteItems.slice(0, 6).map(({ item, category }) => (
               <MediaCard
                 key={item.id}
                 item={item}
-                category={movies.some((movie) => movie.id === item.id) ? "Movie" : "Anime"}
+                category={category}
               />
             ))}
           </div>
@@ -117,6 +125,7 @@ export default function Home() {
 
       <MediaRow title="Trending Movies" kicker="ON EVERYONE'S WATCHLIST" items={movies.slice(0, 8)} category="Movie" />
       <MediaRow title="Popular Anime" kicker="ANIMATION THAT MOVES YOU" items={anime.slice(0, 8)} category="Anime" />
+      <MediaRow title="Popular Series" kicker="YOUR NEXT BINGE STARTS HERE" items={series.slice(0, 8)} category="Series" />
 
       <footer className="site-footer">
         <Link to="/" className="footer-brand">FavScreen</Link>

@@ -24,6 +24,7 @@ export default function Navbar() {
         <NavLink to="/">Home</NavLink>
         <NavLink to="/movies">Movies</NavLink>
         <NavLink to="/anime">Anime</NavLink>
+        <NavLink to="/series">Series</NavLink>
         <NavLink to="/favourites">Favourites</NavLink>
       </nav>
       <button className="account-button" type="button" onClick={handleAccountAction}>

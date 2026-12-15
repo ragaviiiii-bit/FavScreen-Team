@@ -7,4 +7,4 @@ export type MediaItem = {
   posterUrl?: string;
 };
 
-export type MediaCategory = "Movie" | "Anime";
+export type MediaCategory = "Movie" | "Anime" | "Series";

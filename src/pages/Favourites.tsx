@@ -3,6 +3,7 @@ import MediaCard from "../components/MediaCard";
 import { useApp } from "../context/AppContext";
 import { anime } from "../data/anime";
 import { movies } from "../data/movies";
+import { series } from "../data/series";
 
 export default function Favourites() {
   const { user, favorites } = useApp();
@@ -10,6 +11,7 @@ export default function Favourites() {
 
   const favoriteMovies = movies.filter((item) => favorites.includes(item.id));
   const favoriteAnime = anime.filter((item) => favorites.includes(item.id));
+  const favoriteSeries = series.filter((item) => favorites.includes(item.id));
 
   return (
     <section className="catalog-page favourites-page">
@@ -40,6 +42,18 @@ export default function Favourites() {
           </div>
         ) : (
           <p className="empty-state">No anime saved yet.</p>
+        )}
+      </section>
+      <section className="favorite-group">
+        <div className="section-heading">
+          <h2>Series <span className="count-badge">{favoriteSeries.length}</span></h2>
+        </div>
+        {favoriteSeries.length ? (
+          <div className="media-grid">
+            {favoriteSeries.map((item) => <MediaCard key={item.id} item={item} category="Series" />)}
+          </div>
+        ) : (
+          <p className="empty-state">No series saved yet.</p>
         )}
       </section>
     </section>
